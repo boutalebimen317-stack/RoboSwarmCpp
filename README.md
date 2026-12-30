@@ -2,6 +2,10 @@
 
 ![RoboSwarmCpp - Multi-Robot Swarm Simulation](roboswarm-banner.png)
 
+## Simulation Demo
+
+![RoboSwarmCpp swarm simulation demo](roboswarm-demo.gif)
+
 ## Multi-Robot Swarm Simulation in C++17
 
 RoboSwarmCpp is a lightweight swarm robotics simulation developed in C++17. The project explores how multiple robots can coordinate their movement through simple local interaction rules, without relying on a centralized controller.
