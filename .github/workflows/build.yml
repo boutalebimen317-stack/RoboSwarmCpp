@@ -1,0 +1,22 @@
+
+name: RoboSwarmCpp CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up C++ compiler
+        run: sudo apt-get update && sudo apt-get install -y g++
+
+      - name: Build RoboSwarmCpp
+        run: g++ -std=c++17 -O2 -Wall -Wextra src/main.cpp -o RoboSwarmCpp
