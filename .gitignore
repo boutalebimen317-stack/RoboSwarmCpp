@@ -1,0 +1,13 @@
+# Compiled programs
+*.exe
+
+# Build files
+*.o
+*.obj
+
+# Temporary files
+*.tmp
+*.log
+
+# IDE cache
+.vscode/ipch/
