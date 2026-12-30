@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RoboSwarm | Robotics Lab</title>
+
+<style>
+:root {
+    --background: #050907;
+    --surface: #0b1410;
+    --surface-light: #101e17;
+    --border: #1c3829;
+    --green: #39ff88;
+    --green-soft: #14c96b;
+    --text: #e3f5e9;
+    --muted: #799887;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: "Segoe UI", sans-serif;
+}
+
+header {
+    padding: 24px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.logo {
+    color: var(--green);
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+.status {
+    color: var(--green);
+    font-size: 13px;
+}
+
+main {
+    padding: 30px;
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 24px;
+}
+
+.panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 0 25px rgba(0, 255, 100, 0.025);
+}
+
+.panel-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.panel-header h2 {
+    font-size: 15px;
+    letter-spacing: 1px;
+    margin: 0;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: 600px;
+}
+
+.stats {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+}
+
+.stat {
+    padding: 22px;
+}
+
+.stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+}
+
+.stat-value {
+    font-size: 32px;
+    margin-top: 10px;
+    color: var(--green);
+    font-weight: 600;
+    text-shadow: 0 0 12px rgba(57, 255, 136, 0.15);
+}
+
+.stat small {
+    color: var(--green-soft);
+}
+
+.controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+button, select {
+    background: var(--surface-light);
+    color: var(--green);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+button:hover, select:hover {
+    background: #173323;
+    border-color: var(--green-soft);
+    box-shadow: 0 0 12px rgba(57, 255, 136, 0.1);
+}
+
+.playback {
+    padding: 18px 22px;
+    border-top: 1px solid var(--border);
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: var(--green);
+    margin-top: 14px;
+}
+
+.playback-info {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.intelligence {
+    grid-column: 1 / -1;
+    padding: 25px;
+}
+
+.intelligence h2 {
+    margin: 0;
+    color: var(--green);
+    font-size: 15px;
+    letter-spacing: 2px;
+}
+
+.intelligence-content {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.behavior-card {
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+}
+
+.behavior-title {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+}
+
+.behavior-value {
+    color: var(--green);
+    font-size: 20px;
+    margin-top: 12px;
+    font-weight: 600;
+}
+
+.behavior-description {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+    line-height: 1.6;
+}
+
+footer {
+    padding: 20px 40px;
+    color: var(--muted);
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+}
+
+@media (max-width: 900px) {
+    main {
+        grid-template-columns: 1fr;
+    }
+
+    header {
+        padding: 20px;
+    }
+
+    main {
+        padding: 16px;
+    }
+
+    canvas {
+        height: 450px;
+    }
+
+    .intelligence-content {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <div class="logo">ROBO<span style="color:#e3f5e9">SWARM</span></div>
+        <div style="color:#799887;font-size:12px;margin-top:6px">
+            AUTONOMOUS ROBOTICS LAB
+        </div>
+    </div>
+
+    <div class="status" id="status">● LOADING DATA</div>
+</header>
+
+<main>
+
+    <section class="panel">
+
+        <div class="panel-header">
+            <h2>SWARM ENVIRONMENT</h2>
+
+            <div class="controls">
+                <button id="playButton">Pause</button>
+                <button id="restartButton">Restart</button>
+            </div>
+        </div>
+
+        <canvas id="world"></canvas>
+
+        <div class="playback">
+            <div class="playback-info">
+                <span id="stepLabel">Step 0</span>
+                <span id="totalSteps">Loading...</span>
+            </div>
+
+            <input
+                type="range"
+                id="timeline"
+                min="0"
+                max="499"
+                value="0"
+            >
+        </div>
+
+    </section>
+
+    <section class="stats">
+
+        <div class="panel stat">
+            <div class="stat-label">ACTIVE ROBOTS</div>
+            <div class="stat-value" id="robotCount">--</div>
+            <small>● Simulation agents</small>
+        </div>
+
+        <div class="panel stat">
+            <div class="stat-label">SIMULATION STEP</div>
+            <div class="stat-value" id="simStep">0</div>
+            <small>● C++ recorded data</small>
+        </div>
+
+        <div class="panel stat">
+            <div class="stat-label">WORLD SIZE</div>
+            <div class="stat-value">100 × 100</div>
+            <small>● 2D environment</small>
+        </div>
+
+        <div class="panel stat">
+            <div class="stat-label">OBSTACLES</div>
+            <div class="stat-value">03</div>
+            <small>● Static obstacles</small>
+        </div>
+
+        <div class="panel stat">
+            <div class="stat-label">PLAYBACK SPEED</div>
+            <select id="speedSelect">
+                <option value="1">1× Normal</option>
+                <option value="2">2× Fast</option>
+                <option value="0.5">0.5× Slow</option>
+            </select>
+        </div>
+
+        <div class="panel stat">
+            <div class="stat-label">MINIMUM DISTANCE</div>
+            <div class="stat-value" id="minimumDistance">--</div>
+            <small>● Robot separation</small>
+        </div>
+
+        <div class="panel stat">
+            <div class="stat-label">AVG NEIGHBOR DISTANCE</div>
+            <div class="stat-value" id="averageDistance">--</div>
+            <small>● Swarm cohesion</small>
+        </div>
+
+        <div class="panel stat">
+            <div class="stat-label">CLOSE PAIRS</div>
+            <div class="stat-value" id="closePairs">--</div>
+            <small>● Distance below 5 units</small>
+        </div>
+
+        <div class="panel stat">
+            <div class="stat-label">AVERAGE SPEED</div>
+            <div class="stat-value" id="averageSpeed">--</div>
+            <small>● Robot velocity</small>
+        </div>
+
+    </section>
+
+    <section class="panel intelligence">
+
+        <h2>SWARM INTELLIGENCE</h2>
+
+        <div class="intelligence-content">
+
+            <div class="behavior-card">
+                <div class="behavior-title">COORDINATION</div>
+                <div class="behavior-value" id="coordinationStatus">
+                    Analyzing...
+                </div>
+                <div class="behavior-description">
+                    Autonomous agents adjusting their movement using
+                    local swarm information.
+                </div>
+            </div>
+
+            <div class="behavior-card">
+                <div class="behavior-title">PROXIMITY</div>
+                <div class="behavior-value" id="proximityStatus">
+                    Analyzing...
+                </div>
+                <div class="behavior-description">
+                    Robot separation and close-contact information
+                    from the simulation metrics.
+                </div>
+            </div>
+
+            <div class="behavior-card">
+                <div class="behavior-title">SIMULATION STATE</div>
+                <div class="behavior-value" id="simulationState">
+                    Ready
+                </div>
+                <div class="behavior-description">
+                    Current playback state and recorded simulation step.
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    RoboSwarmCpp · C++17 Simulation Core · Autonomous Navigation Research
+</footer>
+
+<script>
+
+const canvas = document.getElementById("world");
+const ctx = canvas.getContext("2d");
+
+const worldSize = 100;
+
+const obstacles = [
+    { x: 35, y: 45, r: 12 },
+    { x: 65, y: 60, r: 15 },
+    { x: 50, y: 25, r: 10 }
+];
+
+let simulationFrames = [];
+let currentFrame = 0;
+let playing = true;
+let frameTimer = 0;
+let lastTime = 0;
+let playbackSpeed = 1;
+
+function resizeCanvas() {
+    const ratio = window.devicePixelRatio || 1;
+
+    canvas.width = canvas.clientWidth * ratio;
+    canvas.height = canvas.clientHeight * ratio;
+
+    ctx.setTransform(
+        canvas.width / worldSize,
+        0,
+        0,
+        canvas.height / worldSize,
+        0,
+        0
+    );
+}
+
+async function loadCppData() {
+    try {
+        const [positionResponse, metricsResponse] = await Promise.all([
+            fetch("results/swarm_data.csv"),
+            fetch("results/swarm_metrics.csv")
+        ]);
+
+        if (!positionResponse.ok || !metricsResponse.ok) {
+            throw new Error("Could not find the C++ CSV files.");
+        }
+
+        const positionCSV = await positionResponse.text();
+        const metricsCSV = await metricsResponse.text();
+
+        const positionLines = positionCSV.trim().split(/\r?\n/);
+        const metricsLines = metricsCSV.trim().split(/\r?\n/);
+
+        const frames = new Map();
+        const metrics = new Map();
+
+        for (let i = 1; i < positionLines.length; i++) {
+            const [step, robot, x, y] = positionLines[i].split(",");
+
+            const values = [step, robot, x, y].map(Number);
+
+            if (!values.every(Number.isFinite)) continue;
+
+            const [stepNumber, robotNumber, posX, posY] = values;
+
+            if (!frames.has(stepNumber)) {
+                frames.set(stepNumber, []);
+            }
+
+            frames.get(stepNumber)[robotNumber] = {
+                x: posX,
+                y: posY
+            };
+        }
+
+        for (let i = 1; i < metricsLines.length; i++) {
+            const values = metricsLines[i].split(",").map(Number);
+
+            if (values.length !== 5 || !values.every(Number.isFinite)) {
+                continue;
+            }
+
+            const [
+                step,
+                minimumDistance,
+                averageDistance,
+                closePairs,
+                averageSpeed
+            ] = values;
+
+            metrics.set(step, {
+                minimumDistance,
+                averageDistance,
+                closePairs,
+                averageSpeed
+            });
+        }
+
+        simulationFrames = [...frames.entries()]
+            .sort((a, b) => a[0] - b[0])
+            .map(([step, robots]) => ({
+                step,
+                robots,
+                metrics: metrics.get(step)
+            }));
+
+        if (!simulationFrames.length) {
+            throw new Error("No valid simulation frames found.");
+        }
+
+        document.getElementById("robotCount").textContent =
+            simulationFrames[0].robots.filter(Boolean).length;
+
+        document.getElementById("totalSteps").textContent =
+            simulationFrames.length + " recorded steps";
+
+        document.getElementById("timeline").max =
+            simulationFrames.length - 1;
+
+        document.getElementById("status").textContent =
+            "● C++ DATA CONNECTED";
+
+        draw();
+
+    } catch (error) {
+        playing = false;
+
+        document.getElementById("status").textContent =
+            "● DATA ERROR";
+
+        console.error(error);
+
+        alert("Could not load C++ data. Run the visualizer through a local server.");
+    }
+}
+
+function updateIntelligence(frame) {
+    if (!frame.metrics) return;
+
+    const metrics = frame.metrics;
+
+    document.getElementById("coordinationStatus").textContent =
+        metrics.averageDistance < 15
+            ? "Compact Swarm"
+            : "Distributed Swarm";
+
+    document.getElementById("proximityStatus").textContent =
+        metrics.closePairs === 0
+            ? "Low Contact"
+            : metrics.closePairs + " Close Pairs";
+
+    document.getElementById("simulationState").textContent =
+        playing ? "Running" : "Paused";
+}
+
+function draw() {
+    ctx.clearRect(0, 0, 100, 100);
+
+    ctx.fillStyle = "#07100b";
+    ctx.fillRect(0, 0, 100, 100);
+
+    ctx.strokeStyle = "#142b1d";
+    ctx.lineWidth = 0.15;
+
+    for (let i = 0; i <= 100; i += 5) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i, 100);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(0, i);
+        ctx.lineTo(100, i);
+        ctx.stroke();
+    }
+
+    obstacles.forEach(obstacle => {
+        ctx.beginPath();
+        ctx.arc(
+            obstacle.x,
+            obstacle.y,
+            obstacle.r,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fillStyle = "#13251a";
+        ctx.fill();
+
+        ctx.strokeStyle = "#28613d";
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+    });
+
+    if (!simulationFrames.length) return;
+
+    const frame = simulationFrames[currentFrame];
+
+    frame.robots.forEach((robot, index) => {
+        if (!robot) return;
+
+        ctx.save();
+        ctx.translate(robot.x, robot.y);
+
+        const angle = getRobotAngle(frame, index);
+        ctx.rotate(angle);
+
+        const color = index % 3 === 0 ? "#a0ffc5" : "#39ff88";
+
+        ctx.shadowBlur = 5;
+        ctx.shadowColor = color;
+        ctx.fillStyle = color;
+
+        ctx.beginPath();
+        ctx.moveTo(3, 0);
+        ctx.lineTo(-2, -2);
+        ctx.lineTo(-2, 2);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+    });
+
+    document.getElementById("simStep").textContent = frame.step;
+    document.getElementById("stepLabel").textContent =
+        "Step " + frame.step;
+
+    document.getElementById("timeline").value = currentFrame;
+
+    if (frame.metrics) {
+        document.getElementById("minimumDistance").textContent =
+            frame.metrics.minimumDistance.toFixed(2);
+
+        document.getElementById("averageDistance").textContent =
+            frame.metrics.averageDistance.toFixed(2);
+
+        document.getElementById("closePairs").textContent =
+            frame.metrics.closePairs;
+
+        document.getElementById("averageSpeed").textContent =
+            frame.metrics.averageSpeed.toFixed(2);
+
+        updateIntelligence(frame);
+    }
+}
+
+function getRobotAngle(frame, index) {
+    const nextFrame = simulationFrames[
+        Math.min(currentFrame + 1, simulationFrames.length - 1)
+    ];
+
+    const robot = frame.robots[index];
+    const nextRobot = nextFrame.robots[index];
+
+    if (!robot || !nextRobot) return 0;
+
+    return Math.atan2(
+        nextRobot.y - robot.y,
+        nextRobot.x - robot.x
+    );
+}
+
+function animate(timestamp) {
+    const dt = Math.min((timestamp - lastTime) / 1000 || 0, 0.1);
+    lastTime = timestamp;
+
+    if (playing && simulationFrames.length > 0) {
+        frameTimer += dt * playbackSpeed;
+
+        if (frameTimer >= 0.04) {
+            currentFrame++;
+
+            if (currentFrame >= simulationFrames.length) {
+                currentFrame = 0;
+            }
+
+            frameTimer = 0;
+        }
+    }
+
+    draw();
+
+    requestAnimationFrame(animate);
+}
+
+document.getElementById("playButton").addEventListener("click", () => {
+    playing = !playing;
+
+    document.getElementById("playButton").textContent =
+        playing ? "Pause" : "Resume";
+
+    draw();
+});
+
+document.getElementById("restartButton").addEventListener("click", () => {
+    currentFrame = 0;
+    frameTimer = 0;
+    playing = true;
+
+    document.getElementById("playButton").textContent = "Pause";
+
+    draw();
+});
+
+document.getElementById("timeline").addEventListener("input", event => {
+    currentFrame = Number(event.target.value);
+    frameTimer = 0;
+    draw();
+});
+
+document.getElementById("speedSelect").addEventListener("change", event => {
+    playbackSpeed = Number(event.target.value);
+});
+
+window.addEventListener("resize", resizeCanvas);
+
+resizeCanvas();
+loadCppData();
+requestAnimationFrame(animate);
+
+</script>
+
+</body>
+</html>
