@@ -203,7 +203,6 @@ public:
                 }
             }
 
-            // Include robots checked earlier in the pair loop.
             for (std::size_t j = 0; j < i; ++j) {
                 double dx = robots[i].position.x - robots[j].position.x;
                 double dy = robots[i].position.y - robots[j].position.y;
@@ -297,9 +296,11 @@ private:
     std::mt19937 rng;
 };
 
+#ifndef ROBOSWARM_TEST
 int main() {
     SwarmSimulation simulation(20, 100);
     simulation.run(500);
 
     return 0;
 }
+#endif
