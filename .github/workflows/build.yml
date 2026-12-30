@@ -8,7 +8,7 @@ on:
     branches: [main]
 
 jobs:
-  build:
+  build-and-test:
     runs-on: ubuntu-latest
 
     steps:
@@ -20,3 +20,9 @@ jobs:
 
       - name: Build RoboSwarmCpp
         run: g++ -std=c++17 -O2 -Wall -Wextra src/main.cpp -o RoboSwarmCpp
+
+      - name: Build unit tests
+        run: g++ -std=c++17 -O2 -Wall -Wextra tests/swarm_tests.cpp -o swarm_tests
+
+      - name: Run unit tests
+        run: ./swarm_tests
